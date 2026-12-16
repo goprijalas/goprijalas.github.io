@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studyline | Study planner</title>
+  <style>
+    :root { --ink: #1f2a26; --paper: #f7faf8; --leaf: #1f6b4f; --mint: #dcefe5; --line: #cfe0d6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: system-ui, "Segoe UI", Arial, sans-serif; line-height: 1.6; }
+    main { max-width: 680px; margin: 0 auto; padding: 32px 20px 56px; }
+    h1 { font-family: Georgia, "Times New Roman", serif; font-size: 2rem; margin: 8px 0 4px; }
+    .back { color: var(--leaf); font-size: 0.95rem; }
+    label { display: block; margin-top: 16px; font-weight: 600; }
+    input, textarea { width: 100%; margin-top: 6px; padding: 10px; font: inherit; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+    :focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
+    button { margin-top: 20px; padding: 11px 20px; font: inherit; font-weight: 600; background: var(--leaf); color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #17523c; }
+    .summary { margin-top: 28px; padding: 14px 16px; background: var(--mint); border-radius: 6px; }
+    table { width: 100%; margin-top: 16px; border-collapse: collapse; background: #fff; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { background: var(--mint); }
+    .error { margin-top: 24px; color: #8a2b1f; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="index.html">Back to portfolio</a>
+    <h1>Studyline</h1>
+    <p>Enter your exam date, daily study hours and subjects to get a simple plan.</p>
+
+    <label for="examDate">Exam date</label>
+    <input type="date" id="examDate">
+
+    <label for="hours">Study hours per day</label>
+    <input type="number" id="hours" min="1" max="12" value="3">
+
+    <label for="subjects">Subjects (one per line)</label>
+    <textarea id="subjects" rows="5" placeholder="Maths&#10;Python&#10;English"></textarea>
+
+    <button type="button" onclick="makePlan()">Make my plan</button>
+
+    <div id="result" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function makePlan() {
+      const examDate = new Date(document.getElementById("examDate").value + "T00:00:00");
+      const hoursPerDay = Number(document.getElementById("hours").value);
+      const subjects = document.getElementById("subjects").value
+        .split("\n").map(s => s.trim()).filter(s => s !== "");
+      const result = document.getElementById("result");
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const daysLeft = Math.round((examDate - today) / (1000 * 60 * 60 * 24));
+
+      if (isNaN(daysLeft) || daysLeft < 1 || hoursPerDay < 1 || subjects.length === 0) {
+        result.innerHTML = '<p class="error">Enter a future exam date, your study hours and at least one subject.</p>';
+        return;
+      }
+
+      const totalHours = daysLeft * hoursPerDay;
+      const perSubject = (totalHours / subjects.length).toFixed(1);
+      const perDay = (hoursPerDay / subjects.length).toFixed(1);
+
+      let html = `<p class="summary"><strong>${daysLeft} days left</strong>, which gives you ${totalHours} study hours in total.</p>`;
+      html += "<table><tr><th>Subject</th><th>Total hours</th><th>Hours per day</th></tr>";
+      subjects.forEach(s => {
+        html += `<tr><td>${esc(s)}</td><td>${perSubject}</td><td>${perDay}</td></tr>`;
+      });
+      html += "</table>";
+      result.innerHTML = html;
+    }
+  </script>
+</body>
+</html>
